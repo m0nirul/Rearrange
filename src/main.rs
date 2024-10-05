@@ -1,20 +1,36 @@
-use std::env;
+use std::path::PathBuf;
+use clap::Parser;
+
+/// A fast command-line utility for reordering and selecting columns in delimited text files.
+#[derive(Parser, Debug)]
+#[command(author, version, about, long_about = None)]
+struct Cli {
+    /// Specify the input file to process
+    #[arg(value_name = "FILE")]
+    input_file: PathBuf,
+
+    /// Delimiter character (e.g., ',', '\t', ';'). Defaults to comma.
+    #[arg(short, long, value_name = "CHAR")]
+    delimiter: Option<char>,
+
+    /// Comma-separated list of column indices (1-based) or header names to include/reorder
+    #[arg(short, long, value_name = "COLS")]
+    columns: Option<String>,
+
+    /// Treat the first row as data, not as a header
+    #[arg(short, long)]
+    no_header: bool,
+}
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    let cli = Cli::parse();
 
-    // If no arguments are provided (only the program name), print usage info.
-    if args.len() < 2 {
-        eprintln!("Rearrange: A fast command-line utility for reordering and selecting columns.");
-        eprintln!("");
-        eprintln!("Usage: {} <file> [options]", args[0]);
-        eprintln!("Try `{} --help` for more information.", args[0]);
-        std::process::exit(1);
-    }
+    // For this commit, we just parse and print the arguments.
+    // In subsequent commits, this will be replaced with the actual
+    // file processing and column manipulation logic.
+    println!("Parsed arguments: {:#?}", cli);
 
-    // For now, acknowledge the arguments received.
-    // In future commits, these will be parsed and used.
-    println!("Arguments received: {:?}", &args[1..]);
-
-    // TODO: Implement argument parsing and file processing.
+    // Placeholder for actual processing logic:
+    // let config = Config::from_cli(cli);
+    // process_file(&config);
 }
