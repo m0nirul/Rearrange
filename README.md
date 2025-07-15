@@ -1,88 +1,115 @@
 # Rearrange
 
-Rearrange is a fast command-line utility for reordering and selecting columns in delimited text files. It simplifies data preparation by allowing users to easily change the order of columns or drop specific columns from CSV/TSV files, streamlining data transformation workflows.
+A fast command-line utility for reordering and selecting columns in delimited text files.
+
+`rearrange` helps you quickly manipulate structured text data by changing the order of columns or picking out only the columns you need. It's designed to be efficient and flexible, supporting various delimiters and header configurations.
 
 ## Features
 
-*   Reorder columns based on provided 0-indexed numbers or header names.
-*   Select a specific subset of columns to include in the output.
-*   Supports common delimiters (comma, tab, semicolon) and custom delimiters.
-*   Handles files with or without header rows.
+*   **Reorder columns**: Specify new column order using either 0-based indices or header names.
+*   **Select columns**: Include only a specific subset of columns in the output.
+*   **Delimiter support**: Handles common delimiters (comma, tab, semicolon) and allows custom characters.
+*   **Header awareness**: Works seamlessly with files both with and without header rows.
 
 ## Installation
 
-### Prerequisites
+Ensure you have [Rust and Cargo](https://www.rust-lang.org/tools/install) installed.
 
-Ensure you have [Rust](https://www.rust-lang.org/tools/install) installed.
-
-### Build from source
-
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/your-username/rearrange.git
-    cd rearrange
-    ```
-2.  Build the project (release mode for performance):
-    ```bash
-    cargo build --release
-    ```
-    The executable will be located at `target/release/rearrange`.
-
-### Install as a command-line tool (future)
-
-Once published, you'll be able to install it directly:
 ```bash
 cargo install rearrange
 ```
 
 ## Usage
 
-The `rearrange` command takes an input file, a column specification, and optional arguments for delimiter and output.
+`rearrange` operates by reading from standard input or a specified file and writing to standard output.
 
-```bash
-rearrange [OPTIONS] --columns <COLS> [INPUT]
 ```
+rearrange [OPTIONS] [FILE]
+```
+
+### Options
+
+*   `-o`, `--order <ORDER>`: Specify the new order of columns. Can be a comma-separated list of 0-based indices (e.g., `2,0,1`) or header names (e.g., `"Last Name","First Name"`).
+*   `-s`, `--select <SELECT>`: Select a subset of columns to include. Similar to `--order`, takes indices or header names.
+*   `-d`, `--delimiter <DELIMITER>`: Set the field delimiter. Defaults to comma (`,`). Can be `comma`, `tab`, `semicolon`, or a custom character.
+*   `-H`, `--no-headers`: Treat the first row as data, not headers.
+*   `-h`, `--help`: Print help information.
+*   `-V`, `--version`: Print version information.
 
 ### Examples
 
-1.  **Reorder columns by 0-indexed position (e.g., make column 1 the first, then column 0, then column 2):**
-    ```bash
-    # Assuming data.csv:
-    # Name,Age,City
-    # Alice,30,New York
-    # Bob,24,London
+Given a `data.csv` file:
 
-    rearrange -i data.csv -o output.csv --columns "1,0,2"
-    # output.csv will contain:
-    # Age,Name,City
-    # 30,Alice,New York
-    # 24,Bob,London
-    ```
+```csv
+FirstName,LastName,Age,City
+John,Doe,30,New York
+Jane,Smith,25,London
+```
 
-2.  **Select a subset of columns by header name:**
-    ```bash
-    rearrange -i data.csv --columns "Name,City" -o output.csv
-    # output.csv will contain:
-    # Name,City
-    # Alice,New York
-    # Bob,London
-    ```
+#### 1. Reorder columns by index
 
-3.  **Use a tab-separated file and output to stdout:**
-    ```bash
-    # Assuming data.tsv is tab-separated
-    rearrange -i data.tsv --delimiter '\t' --columns "1,0"
-    ```
+Move `Age` (index 2) to the front:
 
-4.  **Process data without headers (treating the first row as data):**
-    ```bash
-    # Assuming data_no_header.csv has no header row
-    rearrange -i data_no_header.csv --no-headers --columns "1,0"
-    ```
-
-## Development
-
-To run tests:
 ```bash
-cargo test
+cat data.csv | rearrange --order 2,0,1,3
+# Output:
+# Age,FirstName,LastName,City
+# 30,John,Doe,New York
+# 25,Jane,Smith,London
+```
+
+#### 2. Reorder columns by header name
+
+Same reordering, using header names:
+
+```bash
+cat data.csv | rearrange --order Age,"FirstName","LastName",City
+# Output:
+# Age,FirstName,LastName,City
+# 30,John,Doe,New York
+# 25,Jane,Smith,London
+```
+
+#### 3. Select a subset of columns
+
+Only keep `FirstName` and `City`:
+
+```bash
+cat data.csv | rearrange --select FirstName,City
+# Output:
+# FirstName,City
+# John,New York
+# Jane,London
+```
+
+#### 4. Using a custom delimiter
+
+If `data.tsv` uses tabs:
+
+```tsv
+FirstName	LastName	Age
+Alice	Brown	40
+```
+
+```bash
+cat data.tsv | rearrange --delimiter tab --order Age,FirstName
+# Output:
+# Age	FirstName
+# 40	Alice
+```
+
+#### 5. Handling files without headers
+
+If the file `no_header.csv` doesn't have a header row:
+
+```csv
+John,Doe,30
+Jane,Smith,25
+```
+
+```bash
+cat no_header.csv | rearrange --no-headers --order 2,0,1
+# Output:
+# 30,John,Doe
+# 25,Jane,Smith
 ```
